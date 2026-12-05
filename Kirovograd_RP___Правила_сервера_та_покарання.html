@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kirovograd RP — Правила сервера та покарання</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-base: #070b14;
+      --bg-card: rgba(17, 24, 39, 0.92);
+      --bg-panel: rgba(15, 23, 42, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.10), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.10), transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+
+    /* Snow Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0.75;
+    }
+
+    /* Top-left Garland */
+    @keyframes garlandFlyIn {
+      0% { opacity: 0; transform: translate(-48px, -48px) rotate(-10deg) scale(0.88); }
+      65% { opacity: 1; transform: translate(4px, 3px) rotate(1.5deg) scale(1.02); }
+      100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+    }
+    @keyframes garlandSway {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      50% { transform: rotate(1.2deg) translateY(2px); }
+    }
+    @keyframes bulbTwinkleA {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.85)); }
+      50% { opacity: 0.48; filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.3)); }
+    }
+    @keyframes bulbTwinkleB {
+      0%, 100% { opacity: 0.52; filter: drop-shadow(0 0 3px rgba(248, 250, 252, 0.35)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 9px rgba(248, 250, 252, 0.85)); }
+    }
+    @keyframes bulbTwinkleC {
+      0%, 100% { opacity: 0.9; filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.75)); }
+      45% { opacity: 0.42; filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.25)); }
+    }
+
+    #top-left-garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 50;
+      width: 210px;
+      pointer-events: none;
+      transform-origin: top left;
+      animation:
+        garlandFlyIn 0.7s cubic-bezier(0.22, 1.24, 0.36, 1) forwards,
+        garlandSway 5.5s ease-in-out 0.7s infinite;
+    }
+    @media (min-width: 640px) {
+      #top-left-garland { width: 270px; }
+    }
+    .bulb-a { animation: bulbTwinkleA 2.2s ease-in-out infinite; }
+    .bulb-b { animation: bulbTwinkleB 2.7s ease-in-out infinite; }
+    .bulb-c { animation: bulbTwinkleC 3.1s ease-in-out infinite; }
+
+    /* Intro Overlay (Fast & Snappy) */
+    @keyframes emblemPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(-18px); }
+      70% { opacity: 1; transform: scale(1.04) translateY(2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes letterDropIn {
+      0% { opacity: 0; transform: translateY(-42px) scale(0.84); }
+      75% { opacity: 1; transform: translateY(4px) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes subtitleFade {
+      0% { opacity: 0; transform: translateY(-6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes progressFill {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.92); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 0.2; }
+    }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardCascadeIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes hapticPulse {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.95); }
+      75% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-base);
+      padding: 24px;
+      transition: opacity 0.22s ease;
+    }
+    .opacity-0 { opacity: 0 !important; }
+    .opacity-100 { opacity: 1 !important; }
+
+    .intro-glow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 380px;
+      height: 380px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: rgba(245, 158, 11, 0.11);
+      filter: blur(90px);
+      pointer-events: none;
+    }
+    .intro-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 220px;
+      height: 220px;
+      margin-left: -110px;
+      margin-top: -110px;
+      border-radius: 9999px;
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      animation: pulseRing 2.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .intro-center {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .anim-emblem {
+      width: 88px;
+      height: 88px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.08), #0f172a);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      box-shadow: 0 20px 40px -15px rgba(245, 158, 11, 0.18);
+      animation: emblemPop 0.55s cubic-bezier(0.22, 1.24, 0.36, 1) forwards;
+    }
+    #intro-title-letters {
+      font-size: clamp(2.1rem, 7vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .intro-letter {
+      display: inline-block;
+      opacity: 0;
+      animation: letterDropIn 0.44s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .letter-light {
+      background: linear-gradient(to bottom, #ffffff, #f1f5f9, #fde68a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .letter-rp {
+      color: var(--amber-light);
+      text-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+    .anim-subtitle {
+      opacity: 0;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      animation: subtitleFade 0.45s ease-out 0.45s forwards;
+    }
+    .progress-track {
+      margin-top: 24px;
+      width: 220px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(30, 41, 59, 0.9);
+      overflow: hidden;
+    }
+    .anim-progress {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #f59e0b, #fde68a, #f59e0b);
+      animation: progressFill 1.25s cubic-bezier(0.4, 0, 0.2, 1) 0.08s forwards;
+    }
+    #skip-intro-btn {
+      position: absolute;
+      bottom: 28px;
+      right: 28px;
+      border-radius: 9999px;
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      background: rgba(15, 23, 42, 0.85);
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    #skip-intro-btn:hover { border-color: rgba(251, 191, 36, 0.5); color: #fff; }
+
+    /* Language Selection Overlay */
+    #lang-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 11, 20, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 16px;
+      transition: opacity 0.2s ease;
+    }
+    .lang-modal {
+      width: 100%;
+      max-width: 560px;
+      border-radius: 24px;
+      padding: 28px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .lang-header { text-align: center; margin-bottom: 22px; }
+    .lang-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fcd34d;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .lang-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--amber-light); }
+    .lang-modal h2 { font-size: 24px; font-weight: 700; color: #fff; }
+    .lang-modal p.sub { margin-top: 6px; font-size: 13px; color: var(--text-muted); }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .lang-grid { grid-template-columns: 1fr; }
+    }
+    .lang-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      cursor: pointer;
+    }
+    .lang-choice-btn:hover {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: rgba(30, 41, 59, 0.85);
+      transform: translateY(-2px);
+    }
+    .lang-flag { font-size: 28px; margin-bottom: 8px; }
+    .lang-name { font-size: 15px; font-weight: 700; }
+    .lang-code { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .lang-hint { margin-top: 20px; text-align: center; font-size: 12px; color: var(--text-muted); }
+
+    /* Haptic Button Base */
+    .btn-haptic {
+      transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .btn-haptic:active { transform: scale(0.95); }
+    .haptic-pop { animation: hapticPulse 0.24s cubic-bezier(0.22, 1.4, 0.36, 1); }
+
+    /* Main App Layout */
+    #app-main {
+      position: relative;
+      z-index: 30;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .header-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .header-inner { padding: 14px 24px; }
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 24px;
+    }
+    @media (min-width: 640px) {
+      .brand-wrap { padding-left: 40px; }
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(217, 119, 6, 0.1));
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      flex-shrink: 0;
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; }
+    .brand-name { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+    .visit-badge {
+      display: none;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.1);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    @media (min-width: 640px) {
+      .visit-badge { display: inline-flex; }
+    }
+    #header-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; }
+    .snow-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(245, 158, 11, 0.1);
+      color: #fcd34d;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .snow-btn.off {
+      border-color: #1e293b;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+    }
+    .snow-btn-label { display: none; }
+    @media (min-width: 640px) {
+      .snow-btn-label { display: inline; }
+    }
+
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.9);
+    }
+    .lang-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-pill:hover { color: #fff; background: rgba(30, 41, 59, 0.8); }
+    .lang-pill.active { background: var(--amber); color: #020617; }
+
+    /* Main Container */
+    main.main-content {
+      width: 100%;
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 24px 16px 36px;
+      flex: 1;
+    }
+    @media (min-width: 640px) {
+      main.main-content { padding: 32px 24px 44px; }
+    }
+
+    .controls-section { margin-bottom: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .search-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .search-row { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .search-wrap { position: relative; flex: 1; }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    #search-input {
+      width: 100%;
+      padding: 12px 40px;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    #search-input::placeholder { color: #64748b; }
+    #search-input:focus {
+      border-color: rgba(251, 191, 36, 0.6);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+    #clear-search-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 4px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    #clear-search-btn:hover { background: #1e293b; color: #fff; }
+
+    .filter-group { display: flex; align-items: center; gap: 8px; }
+    #severity-filter {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+    #severity-filter:focus { border-color: rgba(251, 191, 36, 0.6); }
+
+    .view-toggle {
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.9);
+    }
+    .view-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .view-btn.active { background: var(--amber); color: #020617; }
+    .view-btn:hover:not(.active) { color: #fff; }
+
+    #category-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.78);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-btn:hover { border-color: #334155; color: #fff; }
+    .cat-btn.active {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+    .cat-count {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      background: #1e293b;
+      color: var(--text-muted);
+    }
+    .cat-btn.active .cat-count {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+    }
+
+    .status-bar {
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #saved-status-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(52, 211, 153, 0.9);
+    }
+
+    /* Rules Grid */
+    #rules-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 768px) {
+      #rules-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      #rules-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .rule-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 18px;
+      padding: 20px;
+      background: linear-gradient(160deg, rgba(17, 24, 39, 0.94) 0%, rgba(11, 17, 30, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      transition: transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .rule-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 158, 11, 0.42);
+      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.55);
+    }
+    .card-cascade {
+      opacity: 0;
+      animation: cardCascadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-badges { display: flex; align-items: center; gap: 8px; }
+    .rule-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      min-width: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: #1e293b;
+      color: var(--amber-light);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cat-tag {
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .cat-combat { color: #fda4af; background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.22); }
+    .cat-rp { color: #7dd3fc; background: rgba(14, 165, 233, 0.1); border-color: rgba(14, 165, 233, 0.22); }
+    .cat-tech { color: #d8b4fe; background: rgba(168, 85, 247, 0.1); border-color: rgba(168, 85, 247, 0.22); }
+    .cat-community { color: #6ee7b7; background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.22); }
+
+    .copy-btn {
+      padding: 6px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .copy-btn:hover { background: #1e293b; color: #fcd34d; }
+
+    .rule-title { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.35; }
+    .rule-desc { margin-top: 8px; font-size: 14px; line-height: 1.55; color: #cbd5e1; }
+
+    .rule-punishments {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(30, 41, 59, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .punish-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .punish-label { color: var(--text-muted); }
+    .sev-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid;
+      font-weight: 600;
+      text-align: right;
+    }
+    .sev-light { border-color: rgba(251, 191, 36, 0.3); background: rgba(245, 158, 11, 0.1); color: #fcd34d; }
+    .sev-medium { border-color: rgba(251, 146, 60, 0.3); background: rgba(249, 115, 22, 0.1); color: #fdba74; }
+    .sev-heavy { border-color: rgba(251, 113, 133, 0.35); background: rgba(244, 63, 94, 0.14); color: #fda4af; }
+    .sev-perm { border-color: rgba(239, 68, 68, 0.45); background: rgba(220, 38, 38, 0.2); color: #fca5a5; }
+    .repeat-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    /* Table View */
+    #rules-table-wrap {
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.82);
+    }
+    .table-scroll { overflow-x: auto; }
+    table.rules-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    .rules-table thead {
+      border-bottom: 1px solid #1e293b;
+      background: rgba(2, 6, 23, 0.6);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .rules-table th, .rules-table td { padding: 14px 16px; }
+    .rules-table tbody tr { border-top: 1px solid rgba(30, 41, 59, 0.7); }
+    .rules-table tbody tr:hover { background: rgba(30, 41, 59, 0.38); }
+
+    /* Empty State */
+    #empty-state {
+      border-radius: 24px;
+      border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 48px 24px;
+      text-align: center;
+    }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: #1e293b;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #empty-title { font-size: 16px; font-weight: 700; color: #fff; }
+    #empty-desc { margin-top: 4px; font-size: 14px; color: var(--text-muted); }
+    #reset-filters-btn {
+      margin-top: 16px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--amber);
+      color: #020617;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #reset-filters-btn:hover { background: var(--amber-light); }
+
+    /* Footer */
+    footer.app-footer {
+      border-top: 1px solid rgba(30, 41, 59, 0.85);
+      background: rgba(7, 11, 20, 0.9);
+      padding: 22px 16px;
+    }
+    .footer-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    @media (min-width: 640px) {
+      .footer-inner { flex-direction: row; padding: 0 8px; }
+    }
+    #replay-intro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #replay-intro-btn:hover { border-color: rgba(251, 191, 36, 0.5); color: #fcd34d; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      z-index: 50;
+      transform: translate(-50%, 16px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(15, 23, 42, 0.96);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body>
+
+  <!-- SUBTLE WINTER SNOW CANVAS -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- TOP-LEFT ANIMATED GARLAND -->
+  <div id="top-left-garland">
+    <svg viewBox="0 0 280 130" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;overflow:visible" aria-hidden="true">
+      <path d="M-8 14 C 52 62, 118 28, 178 46 C 218 58, 245 24, 274 -4" stroke="rgba(148, 163, 184, 0.45)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-4 4 C 46 38, 102 10, 152 24 C 194 36, 224 12, 248 -6" stroke="rgba(245, 158, 11, 0.28)" stroke-width="1.4" stroke-linecap="round"/>
+      <line x1="28" y1="31" x2="28" y2="41" stroke="rgba(148,163,184,0.6)" stroke-width="1.5"/>
+      <circle cx="28" cy="46" r="5" fill="#fbbf24" class="bulb-a"/>
+      <line x1="68" y1="42" x2="68" y2="53" stroke="rgba(148,163,184,0.6)" stroke-width="1.5"/>
+      <circle cx="68" cy="58" r="4.5" fill="#f8fafc" class="bulb-b"/>
+      <line x1="112" y1="39" x2="112" y2="50" stroke="rgba(148,163,184,0.6)" stroke-width="1.5"/>
+      <circle cx="112" cy="55" r="5.2" fill="#f59e0b" class="bulb-c"/>
+      <line x1="158" y1="41" x2="158" y2="52" stroke="rgba(148,163,184,0.6)" stroke-width="1.5"/>
+      <circle cx="158" cy="57" r="4.5" fill="#fde68a" class="bulb-a"/>
+      <line x1="204" y1="44" x2="204" y2="54" stroke="rgba(148,163,184,0.6)" stroke-width="1.5"/>
+      <circle cx="204" cy="59" r="4.8" fill="#f8fafc" class="bulb-b"/>
+      <line x1="244" y1="22" x2="244" y2="32" stroke="rgba(148,163,184,0.6)" stroke-width="1.5"/>
+      <circle cx="244" cy="37" r="4.2" fill="#fbbf24" class="bulb-c"/>
+    </svg>
+  </div>
+
+  <!-- 1. INTRO ANIMATION OVERLAY -->
+  <div id="intro-screen" class="hidden">
+    <div class="intro-glow"></div>
+    <div class="intro-ring"></div>
+
+    <div class="intro-center">
+      <div class="anim-emblem">
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="color:#fbbf24" aria-hidden="true">
+          <path d="M24 4L8 10.5V22.5C8 32.8 14.8 41.9 24 44.5C33.2 41.9 40 32.8 40 22.5V10.5L24 4Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="rgba(245,158,11,0.12)"/>
+          <path d="M18 16V32M18 24L29 16M22.5 20.8L30 32" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1 id="intro-title-letters" aria-label="Kirovograd RP"></h1>
+      <p class="anim-subtitle">RolePlay Server • Winter Edition</p>
+
+      <div class="progress-track">
+        <div class="anim-progress"></div>
+      </div>
+    </div>
+
+    <button id="skip-intro-btn" type="button" class="btn-haptic">Пропустити →</button>
+  </div>
+
+  <!-- 2. LANGUAGE SELECTION OVERLAY -->
+  <div id="lang-screen" class="hidden">
+    <div class="lang-modal">
+      <div class="lang-header">
+        <div class="lang-pill-tag">
+          <span class="lang-dot"></span>
+          Kirovograd RP
+        </div>
+        <h2>Оберіть мову інтерфейсу</h2>
+        <p class="sub">Выберите язык интерфейса • Choose your language</p>
+      </div>
+
+      <div class="lang-grid">
+        <button type="button" data-choose-lang="uk" class="btn-haptic lang-choice-btn">
+          <span class="lang-flag" aria-hidden="true">🇺🇦</span>
+          <span class="lang-name">Українська</span>
+          <span class="lang-code">UA</span>
+        </button>
+
+        <button type="button" data-choose-lang="ru" class="btn-haptic lang-choice-btn">
+          <span class="lang-flag" aria-hidden="true">🇷🇺</span>
+          <span class="lang-name">Русский</span>
+          <span class="lang-code">RU</span>
+        </button>
+
+        <button type="button" data-choose-lang="en" class="btn-haptic lang-choice-btn">
+          <span class="lang-flag" aria-hidden="true">🇬🇧</span>
+          <span class="lang-name">English</span>
+          <span class="lang-code">EN</span>
+        </button>
+      </div>
+
+      <p class="lang-hint">Ваш вибір збережеться автоматично — наступного разу сайт відкриється одразу.</p>
+    </div>
+  </div>
+
+  <!-- 3. MAIN APPLICATION -->
+  <div id="app-main" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-wrap">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="color:#fbbf24" aria-hidden="true">
+              <path d="M24 4L8 10.5V22.5C8 32.8 14.8 41.9 24 44.5C33.2 41.9 40 32.8 40 22.5V10.5L24 4Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M18 16V32M18 24L29 16M22.5 20.8L30 32" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <span class="brand-name">Kirovograd RP</span>
+              <span id="visit-badge" class="visit-badge"></span>
+            </div>
+            <p id="header-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button id="snow-toggle-btn" type="button" class="btn-haptic snow-btn" title="Winter atmosphere">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>
+            <span id="snow-toggle-label" class="snow-btn-label"></span>
+          </button>
+
+          <div class="lang-switcher" role="group" aria-label="Language">
+            <button type="button" data-switch-lang="uk" class="btn-haptic lang-pill">UA</button>
+            <button type="button" data-switch-lang="ru" class="btn-haptic lang-pill">RU</button>
+            <button type="button" data-switch-lang="en" class="btn-haptic lang-pill">EN</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="controls-section">
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="text" autocomplete="off" />
+            <button id="clear-search-btn" type="button" class="btn-haptic hidden" aria-label="Clear">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="filter-group">
+            <select id="severity-filter">
+              <option value="all" id="sev-opt-all"></option>
+              <option value="light" id="sev-opt-light"></option>
+              <option value="medium" id="sev-opt-medium"></option>
+              <option value="heavy" id="sev-opt-heavy"></option>
+              <option value="perm" id="sev-opt-perm"></option>
+            </select>
+
+            <div class="view-toggle">
+              <button id="view-cards-btn" type="button" class="btn-haptic view-btn" title="Cards">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              </button>
+              <button id="view-table-btn" type="button" class="btn-haptic view-btn" title="Table">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="category-tabs"></div>
+      </section>
+
+      <div class="status-bar">
+        <span id="results-count"></span>
+        <span id="saved-status-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span id="saved-status-text"></span>
+        </span>
+      </div>
+
+      <div id="rules-grid"></div>
+
+      <div id="rules-table-wrap" class="hidden">
+        <div class="table-scroll">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th id="th-rule"></th>
+                <th id="th-desc"></th>
+                <th id="th-first"></th>
+                <th id="th-repeat"></th>
+              </tr>
+            </thead>
+            <tbody id="rules-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="empty-state" class="hidden">
+        <div class="empty-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <h3 id="empty-title"></h3>
+        <p id="empty-desc"></p>
+        <button id="reset-filters-btn" type="button" class="btn-haptic"></button>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <p id="footer-note"></p>
+        <button id="replay-intro-btn" type="button" class="btn-haptic">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span id="replay-intro-label"></span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        onboarded: 'kirovograd_rp_onboarded',
+        lang: 'kirovograd_rp_lang',
+        visits: 'kirovograd_rp_visits',
+        view: 'kirovograd_rp_view',
+        winter: 'kirovograd_rp_winter'
+      };
+
+      function safeGet(key, fallback = null) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, value) {
+        try { localStorage.setItem(key, String(value)); } catch (e) {}
+      }
+
+      function safeRemove(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
+
+      // Haptic Feedback (supports native Telegram Mini App + Android Web + Visual Pulse)
+      function triggerHaptic(pattern = 14, el = null) {
+        try {
+          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+            window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+          } else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+        if (el) {
+          el.classList.remove('haptic-pop');
+          void el.offsetWidth;
+          el.classList.add('haptic-pop');
+        }
+      }
+
+      const UI_TEXT = {
+        uk: {
+          pageTitle: 'Kirovograd RP — Правила сервера та покарання',
+          headerSubtitle: 'Офіційний регламент сервера',
+          winterOn: 'Зима: увімк.',
+          winterOff: 'Зима: вимк.',
+          searchPlaceholder: 'Пошук правила за назвою, кодом (RDM, NLR) або номером...',
+          sevAll: 'Будь-яка суворість',
+          sevLight: 'Легкі (від 12 год)',
+          sevMedium: 'Середні (1–2 дні)',
+          sevHeavy: 'Суворі (3–14 днів)',
+          sevPerm: 'Перманентний бан',
+          categories: {
+            all: 'Усі правила',
+            combat: 'Бій і смерть',
+            rp: 'RP-процес',
+            tech: 'Чіти та баги',
+            community: 'Поведінка та безпека'
+          },
+          firstLabel: 'Перше порушення',
+          repeatLabel: 'Повторно',
+          copyBtn: 'Копіювати',
+          copiedToast: 'Скопійовано в буфер обміну',
+          showingCount: (n, total) => `Показано ${n} з ${total} правил`,
+          savedStatus: 'Мову та профіль запамʼятано',
+          visitBadge: (v) => `Візит #${v}`,
+          thRule: 'Правило',
+          thDesc: 'Опис',
+          thFirst: 'Покарання',
+          thRepeat: 'Повторно',
+          emptyTitle: 'Нічого не знайдено',
+          emptyDesc: 'Спробуйте змінити пошуковий запит або скинути фільтри.',
+          resetFilters: 'Скинути фільтри',
+          footerNote: '© Kirovograd RP. При наступному візиті анімація та вибір мови пропускаються автоматично.',
+          replayIntro: 'Показати інтро та вибір мови'
+        },
+        ru: {
+          pageTitle: 'Kirovograd RP — Правила сервера и наказания',
+          headerSubtitle: 'Официальный регламент сервера',
+          winterOn: 'Зима: вкл.',
+          winterOff: 'Зима: выкл.',
+          searchPlaceholder: 'Поиск правила по названию, коду (RDM, NLR) или номеру...',
+          sevAll: 'Любая строгость',
+          sevLight: 'Лёгкие (от 12 ч)',
+          sevMedium: 'Средние (1–2 дня)',
+          sevHeavy: 'Строгие (3–14 дней)',
+          sevPerm: 'Перманентный бан',
+          categories: {
+            all: 'Все правила',
+            combat: 'Бой и смерть',
+            rp: 'RP-процесс',
+            tech: 'Читы и баги',
+            community: 'Поведение и безопасность'
+          },
+          firstLabel: 'Первое нарушение',
+          repeatLabel: 'Повторно',
+          copyBtn: 'Копировать',
+          copiedToast: 'Скопировано в буфер обмена',
+          showingCount: (n, total) => `Показано ${n} из ${total} правил`,
+          savedStatus: 'Язык и профиль сохранены',
+          visitBadge: (v) => `Визит #${v}`,
+          thRule: 'Правило',
+          thDesc: 'Описание',
+          thFirst: 'Наказание',
+          thRepeat: 'Повторно',
+          emptyTitle: 'Ничего не найдено',
+          emptyDesc: 'Попробуйте изменить поисковый запрос или сбросить фильтры.',
+          resetFilters: 'Сбросить фильтры',
+          footerNote: '© Kirovograd RP. При следующем визите анимация и выбор языка пропускаются автоматически.',
+          replayIntro: 'Показать интро и выбор языка'
+        },
+        en: {
+          pageTitle: 'Kirovograd RP — Server Rules & Punishments',
+          headerSubtitle: 'Official Server Regulations',
+          winterOn: 'Winter: ON',
+          winterOff: 'Winter: OFF',
+          searchPlaceholder: 'Search by rule name, code (RDM, NLR), or number...',
+          sevAll: 'All Severities',
+          sevLight: 'Light (from 12h)',
+          sevMedium: 'Medium (1–2d)',
+          sevHeavy: 'Heavy (3–14d)',
+          sevPerm: 'Permanent Ban',
+          categories: {
+            all: 'All Rules',
+            combat: 'Combat & Death',
+            rp: 'Roleplay',
+            tech: 'Cheats & Exploits',
+            community: 'Conduct & Safety'
+          },
+          firstLabel: 'First Offense',
+          repeatLabel: 'Repeat Offense',
+          copyBtn: 'Copy',
+          copiedToast: 'Copied to clipboard',
+          showingCount: (n, total) => `Showing ${n} of ${total} rules`,
+          savedStatus: 'Language & session remembered',
+          visitBadge: (v) => `Visit #${v}`,
+          thRule: 'Rule',
+          thDesc: 'Description',
+          thFirst: 'Punishment',
+          thRepeat: 'Repeat',
+          emptyTitle: 'No matching rules',
+          emptyDesc: 'Try adjusting your search query or clearing the active filters.',
+          resetFilters: 'Reset Filters',
+          footerNote: '© Kirovograd RP. On future visits, the intro animation and language prompt are skipped automatically.',
+          replayIntro: 'Replay Intro & Language'
+        }
+      };
+
+      const RULES = [
+        { id: 1, category: 'combat', severity: 'medium', code: 'RDM',
+          uk: { title: 'RDM (Random DeathMatch)', desc: 'Вбивство гравця без достатньої RP-причини.', first: 'Бан 1 день', repeat: 'Бан 3 дні' },
+          ru: { title: 'RDM (Random DeathMatch)', desc: 'Убийство игрока без достаточной RP-причины.', first: 'Бан 1 день', repeat: 'Бан 3 дня' },
+          en: { title: 'RDM (Random DeathMatch)', desc: 'Killing a player without a sufficient RP reason.', first: '1-day ban', repeat: '3-day ban' }
+        },
+        { id: 2, category: 'combat', severity: 'medium', code: 'VDM',
+          uk: { title: 'VDM (Vehicle DeathMatch)', desc: 'Навмисне вбивство або нанесення шкоди гравцю транспортом без RP-причини.', first: 'Бан 2 дні', repeat: 'Бан 5 днів' },
+          ru: { title: 'VDM (Vehicle DeathMatch)', desc: 'Намеренное убийство или нанесение урона игроку транспортом без RP-причины.', first: 'Бан 2 дня', repeat: 'Бан 5 дней' },
+          en: { title: 'VDM (Vehicle DeathMatch)', desc: 'Intentionally killing or injuring a player using a vehicle without an RP reason.', first: '2-day ban', repeat: '5-day ban' }
+        },
+        { id: 3, category: 'combat', severity: 'perm', code: 'Mass RDM',
+          uk: { title: 'Mass RDM', desc: 'Масове вбивство гравців без RP-причини.', first: 'Бан 7 днів', repeat: 'Перманентний бан' },
+          ru: { title: 'Mass RDM', desc: 'Массовое убийство игроков без RP-причины.', first: 'Бан 7 дней', repeat: 'Перманентный бан' },
+          en: { title: 'Mass RDM', desc: 'Mass killing of players without an RP reason.', first: '7-day ban', repeat: 'Permanent ban' }
+        },
+        { id: 4, category: 'combat', severity: 'perm', code: 'Mass VDM',
+          uk: { title: 'Mass VDM', desc: 'Масове нанесення шкоди або вбивство гравців транспортом.', first: 'Бан 7 днів', repeat: 'Перманентний бан' },
+          ru: { title: 'Mass VDM', desc: 'Массовое нанесение урона или убийство игроков транспортом.', first: 'Бан 7 дней', repeat: 'Перманентный бан' },
+          en: { title: 'Mass VDM', desc: 'Mass injuring or killing of players using a vehicle.', first: '7-day ban', repeat: 'Permanent ban' }
+        },
+        { id: 5, category: 'combat', severity: 'medium', code: 'DM',
+          uk: { title: 'DM (DeathMatch)', desc: 'Нанесення шкоди гравцю без відповідної RP-причини.', first: 'Бан 1 день', repeat: 'Бан 3 дні' },
+          ru: { title: 'DM (DeathMatch)', desc: 'Нанесение урона игроку без соответствующей RP-причины.', first: 'Бан 1 день', repeat: 'Бан 3 дня' },
+          en: { title: 'DM (DeathMatch)', desc: 'Dealing damage to a player without an appropriate RP reason.', first: '1-day ban', repeat: '3-day ban' }
+        },
+        { id: 6, category: 'combat', severity: 'light', code: 'TK',
+          uk: { title: 'TK (TeamKill)', desc: 'Вбивство або навмисне нанесення шкоди союзнику/члену своєї організації.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'TK (TeamKill)', desc: 'Убийство или намеренное нанесение урона союзнику/члену своей организации.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'TK (TeamKill)', desc: 'Killing or intentionally damaging an ally or member of your own organization.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 7, category: 'rp', severity: 'light', code: 'MG',
+          uk: { title: 'MG (MetaGaming)', desc: 'Використання інформації, отриманої поза грою, в ігровому процесі.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'MG (MetaGaming)', desc: 'Использование информации, полученной вне игры, в игровом процессе.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'MG (MetaGaming)', desc: 'Using out-of-character information obtained outside the game in roleplay.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 8, category: 'rp', severity: 'light', code: 'PG',
+          uk: { title: 'PG (PowerGaming)', desc: 'Дії, які персонаж фізично або логічно не здатний виконати.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'PG (PowerGaming)', desc: 'Действия, которые персонаж физически или логически не способен выполнить.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'PG (PowerGaming)', desc: 'Actions that a character is physically or logically incapable of performing.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 9, category: 'rp', severity: 'light', code: 'FailRP',
+          uk: { title: 'FailRP', desc: 'Порушення логіки RP або вчинення дій, що не відповідають ситуації.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'FailRP', desc: 'Нарушение логики RP или совершение действий, не соответствующих ситуации.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'FailRP', desc: 'Breaking RP logic or performing actions that do not fit the situation.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 10, category: 'rp', severity: 'light', code: 'FearRP',
+          uk: { title: 'FearRP', desc: 'Ігнорування очевидної загрози життю персонажа.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'FearRP', desc: 'Игнорирование очевидной угрозы жизни персонажа.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'FearRP', desc: 'Ignoring an obvious threat to your character’s life.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 11, category: 'combat', severity: 'medium', code: 'RK',
+          uk: { title: 'RK (RevengeKill)', desc: 'Повернення після смерті з метою помститися гравцю.', first: 'Бан 1 день', repeat: 'Бан 3 дні' },
+          ru: { title: 'RK (RevengeKill)', desc: 'Возвращение после смерти с целью отомстить игроку.', first: 'Бан 1 день', repeat: 'Бан 3 дня' },
+          en: { title: 'RK (RevengeKill)', desc: 'Returning after death to take revenge on a player.', first: '1-day ban', repeat: '3-day ban' }
+        },
+        { id: 12, category: 'combat', severity: 'medium', code: 'SK',
+          uk: { title: 'SK (SpawnKill)', desc: 'Вбивство гравця безпосередньо після його появи/відродження.', first: 'Бан 2 дні', repeat: 'Бан 7 днів' },
+          ru: { title: 'SK (SpawnKill)', desc: 'Убийство игрока непосредственно после его появления/возрождения.', first: 'Бан 2 дня', repeat: 'Бан 7 дней' },
+          en: { title: 'SK (SpawnKill)', desc: 'Killing a player immediately after they spawn or respawn.', first: '2-day ban', repeat: '7-day ban' }
+        },
+        { id: 13, category: 'combat', severity: 'light', code: 'NLR',
+          uk: { title: 'NLR (New Life Rule)', desc: 'Використання інформації або продовження попередньої ситуації після смерті персонажа.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'NLR (New Life Rule)', desc: 'Использование информации или продолжение предыдущей ситуации после смерти персонажа.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'NLR (New Life Rule)', desc: 'Using information from or continuing a previous situation after character death.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 14, category: 'rp', severity: 'medium', code: 'Combat Logging',
+          uk: { title: 'Combat Logging', desc: 'Вихід із сервера під час активної RP-ситуації для уникнення її наслідків.', first: 'Бан 1 день', repeat: 'Бан 3 дні' },
+          ru: { title: 'Combat Logging', desc: 'Выход с сервера во время активной RP-ситуации для избежания её последствий.', first: 'Бан 1 день', repeat: 'Бан 3 дня' },
+          en: { title: 'Combat Logging', desc: 'Disconnecting from the server during an active RP situation to avoid consequences.', first: '1-day ban', repeat: '3-day ban' }
+        },
+        { id: 15, category: 'rp', severity: 'light', code: 'Cop Bait',
+          uk: { title: 'Cop Bait', desc: 'Навмисна провокація поліції без адекватної RP-причини.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'Cop Bait', desc: 'Намеренная провокация полиции без адекватной RP-причины.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'Cop Bait', desc: 'Intentionally provoking police without a valid RP reason.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 16, category: 'rp', severity: 'light', code: 'EMS Bait',
+          uk: { title: 'EMS Bait', desc: 'Навмисна провокація співробітників EMS без RP-причини.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'EMS Bait', desc: 'Намеренная провокация сотрудников EMS без RP-причины.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'EMS Bait', desc: 'Intentionally provoking EMS staff without an RP reason.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 17, category: 'rp', severity: 'light', code: 'Provoking',
+          uk: { title: 'Provoking', desc: 'Навмисна провокація гравця або організації для створення конфлікту.', first: 'Бан 12 годин', repeat: 'Бан 2 дні' },
+          ru: { title: 'Provoking', desc: 'Намеренная провокация игрока или организации для создания конфликта.', first: 'Бан 12 часов', repeat: 'Бан 2 дня' },
+          en: { title: 'Provoking', desc: 'Intentionally provoking a player or organization to start a conflict.', first: '12-hour ban', repeat: '2-day ban' }
+        },
+        { id: 18, category: 'tech', severity: 'heavy', code: 'Exploit',
+          uk: { title: 'Exploit', desc: 'Використання бага або помилки гри для отримання переваги.', first: 'Бан 3 дні', repeat: 'Бан 14 днів' },
+          ru: { title: 'Exploit', desc: 'Использование бага или ошибки игры для получения преимущества.', first: 'Бан 3 дня', repeat: 'Бан 14 дней' },
+          en: { title: 'Exploit', desc: 'Using a game bug or glitch to gain an unfair advantage.', first: '3-day ban', repeat: '14-day ban' }
+        },
+        { id: 19, category: 'tech', severity: 'perm', code: 'Exploit Sharing',
+          uk: { title: 'Поширення Exploit', desc: 'Передача іншим гравцям способів використання багів.', first: 'Бан 7 днів', repeat: 'Перманентний бан' },
+          ru: { title: 'Распространение Exploit', desc: 'Передача другим игрокам способов использования багов.', first: 'Бан 7 дней', repeat: 'Перманентный бан' },
+          en: { title: 'Exploit Sharing', desc: 'Sharing methods of abusing bugs or exploits with other players.', first: '7-day ban', repeat: 'Permanent ban' }
+        },
+        { id: 20, category: 'tech', severity: 'perm', code: 'Cheats',
+          uk: { title: 'Чіти / стороннє ПЗ', desc: 'Використання програм, скриптів або модифікацій, що дають перевагу.', first: 'Перманентний бан', repeat: 'Перманентний бан' },
+          ru: { title: 'Читы / стороннее ПО', desc: 'Использование программ, скриптов или модификаций, дающих преимущество.', first: 'Перманентный бан', repeat: 'Перманентный бан' },
+          en: { title: 'Cheats / Third-Party Software', desc: 'Using software, scripts, or modifications that provide an unfair advantage.', first: 'Permanent ban', repeat: 'Permanent ban' }
+        },
+        { id: 21, category: 'tech', severity: 'perm', code: 'Ban Evade',
+          uk: { title: 'Обхід бану', desc: 'Використання іншого акаунта для обходу блокування.', first: 'Перманентний бан акаунта + продовження основного', repeat: 'Перманентний бан' },
+          ru: { title: 'Обход бана', desc: 'Использование другого аккаунта для обхода блокировки.', first: 'Перманентный бан аккаунта + продление основного', repeat: 'Перманентный бан' },
+          en: { title: 'Ban Evasion', desc: 'Using another account to bypass an active ban.', first: 'Permanent alt ban + main ban extension', repeat: 'Permanent ban' }
+        },
+        { id: 22, category: 'community', severity: 'light', code: 'Toxicity',
+          uk: { title: 'Образи / токсичність', desc: 'Систематичні образи, провокації та агресивна поведінка.', first: 'Бан 12 годин', repeat: 'Бан 3 дні' },
+          ru: { title: 'Оскорбления / токсичность', desc: 'Систематические оскорбления, провокации и агрессивное поведение.', first: 'Бан 12 часов', repeat: 'Бан 3 дня' },
+          en: { title: 'Insults / Toxicity', desc: 'Systematic insults, provocations, and aggressive behavior.', first: '12-hour ban', repeat: '3-day ban' }
+        },
+        { id: 23, category: 'community', severity: 'medium', code: 'Threats',
+          uk: { title: 'Погрози гравцям', desc: 'Погрози, спрямовані на залякування або провокацію.', first: 'Бан 1 день', repeat: 'Бан 7 днів' },
+          ru: { title: 'Угрозы игрокам', desc: 'Угрозы, направленные на запугивание или провокацию.', first: 'Бан 1 день', repeat: 'Бан 7 дней' },
+          en: { title: 'Player Threats', desc: 'Threats aimed at intimidating or provoking other players.', first: '1-day ban', repeat: '7-day ban' }
+        },
+        { id: 24, category: 'community', severity: 'heavy', code: 'Discrimination',
+          uk: { title: 'Дискримінація', desc: 'Приниження або переслідування гравця за особистими ознаками.', first: 'Бан 3 дні', repeat: 'Бан 7 днів' },
+          ru: { title: 'Дискриминация', desc: 'Унижение или преследование игрока по личным признакам.', first: 'Бан 3 дня', repeat: 'Бан 7 дней' },
+          en: { title: 'Discrimination', desc: 'Humiliating or harassing a player based on personal characteristics.', first: '3-day ban', repeat: '7-day ban' }
+        },
+        { id: 25, category: 'community', severity: 'perm', code: 'Advertising',
+          uk: { title: 'Реклама сторонніх проєктів', desc: 'Реклама інших серверів, спільнот або проєктів без дозволу адміністрації.', first: 'Бан 3 дні', repeat: 'Масова реклама — перманентний бан' },
+          ru: { title: 'Реклама сторонних проектов', desc: 'Реклама других серверов, сообществ или проектов без разрешения администрации.', first: 'Бан 3 дня', repeat: 'Массовая реклама — перманентный бан' },
+          en: { title: 'Third-Party Advertising', desc: 'Advertising other servers, communities, or projects without admin permission.', first: '3-day ban', repeat: 'Mass advertising — permanent ban' }
+        },
+        { id: 26, category: 'community', severity: 'perm', code: 'Doxxing',
+          uk: { title: 'Поширення особистої інформації', desc: 'Публікація чужих персональних даних без дозволу.', first: 'Бан 7 днів', repeat: 'У тяжких випадках — перманентний бан' },
+          ru: { title: 'Распространение личной информации', desc: 'Публикация чужих персональных данных без разрешения.', first: 'Бан 7 дней', repeat: 'В тяжёлых случаях — перманентный бан' },
+          en: { title: 'Doxxing / Personal Info', desc: 'Publishing another person’s private personal data without consent.', first: '7-day ban', repeat: 'Severe cases — permanent ban' }
+        },
+        { id: 27, category: 'community', severity: 'heavy', code: 'Impersonation',
+          uk: { title: 'Видавання себе за адміністрацію', desc: 'Навмисне представлення себе співробітником проєкту.', first: 'Бан 3 дні', repeat: 'Бан 14 днів' },
+          ru: { title: 'Выдача себя за администрацию', desc: 'Намеренное представление себя сотрудником проекта.', first: 'Бан 3 дня', repeat: 'Бан 14 дней' },
+          en: { title: 'Staff Impersonation', desc: 'Intentionally pretending to be a member of project staff.', first: '3-day ban', repeat: '14-day ban' }
+        },
+        { id: 28, category: 'community', severity: 'heavy', code: 'Scam',
+          uk: { title: 'Шахрайство', desc: 'Обман гравців з метою отримання ігрової валюти, транспорту або майна.', first: 'Бан 3 дні', repeat: 'При великих збитках — 7–14 днів' },
+          ru: { title: 'Мошенничество', desc: 'Обман игроков с целью получения игровой валюты, транспорта или имущества.', first: 'Бан 3 дня', repeat: 'При крупном ущербе — 7–14 дней' },
+          en: { title: 'Scamming / Fraud', desc: 'Deceiving players to obtain in-game currency, vehicles, or property.', first: '3-day ban', repeat: 'Major damage — 7–14 days' }
+        },
+        { id: 29, category: 'rp', severity: 'medium', code: 'RP Disruption',
+          uk: { title: 'Навмисне втручання в RP', desc: 'Дії, спрямовані на зрив чужої ігрової ситуації без причини.', first: 'Бан 1 день', repeat: 'Бан 3 дні' },
+          ru: { title: 'Намеренное вмешательство в RP', desc: 'Действия, направленные на срыв чужой игровой ситуации без причины.', first: 'Бан 1 день', repeat: 'Бан 3 дня' },
+          en: { title: 'Intentional RP Disruption', desc: 'Actions aimed at ruining another player’s roleplay scenario without reason.', first: '1-day ban', repeat: '3-day ban' }
+        }
+      ];
+
+      let state = {
+        lang: safeGet(STORAGE_KEYS.lang, 'uk'),
+        category: 'all',
+        severity: 'all',
+        search: '',
+        view: safeGet(STORAGE_KEYS.view, 'cards'),
+        winter: safeGet(STORAGE_KEYS.winter, '1') !== '0',
+        visits: 1
+      };
+
+      let introTimer = null;
+
+      const introScreen = document.getElementById('intro-screen');
+      const introTitleLetters = document.getElementById('intro-title-letters');
+      const langScreen = document.getElementById('lang-screen');
+      const appMain = document.getElementById('app-main');
+      const skipIntroBtn = document.getElementById('skip-intro-btn');
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const severityFilter = document.getElementById('severity-filter');
+      const categoryTabs = document.getElementById('category-tabs');
+      const rulesGrid = document.getElementById('rules-grid');
+      const rulesTableWrap = document.getElementById('rules-table-wrap');
+      const rulesTableBody = document.getElementById('rules-table-body');
+      const emptyState = document.getElementById('empty-state');
+      const viewCardsBtn = document.getElementById('view-cards-btn');
+      const viewTableBtn = document.getElementById('view-table-btn');
+      const replayIntroBtn = document.getElementById('replay-intro-btn');
+      const resetFiltersBtn = document.getElementById('reset-filters-btn');
+      const snowToggleBtn = document.getElementById('snow-toggle-btn');
+      const snowCanvas = document.getElementById('snow-canvas');
+      const garlandEl = document.getElementById('top-left-garland');
+      const toastEl = document.getElementById('toast');
+
+      function renderIntroLetters() {
+        const text = 'Kirovograd RP';
+        introTitleLetters.innerHTML = text.split('').map((ch, idx) => {
+          if (ch === ' ') {
+            return '<span style="display:inline-block;width:12px;">&nbsp;</span>';
+          }
+          const delay = (0.04 + idx * 0.032).toFixed(3);
+          const cls = idx >= 11 ? 'letter-rp' : 'letter-light';
+          return `<span class="intro-letter ${cls}" style="animation-delay:${delay}s">${ch}</span>`;
+        }).join('');
+      }
+
+      let snowAnimId = null;
+      let snowflakes = [];
+
+      function initSnow() {
+        const ctx = snowCanvas.getContext('2d');
+        function resize() {
+          snowCanvas.width = window.innerWidth;
+          snowCanvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const count = Math.min(38, Math.max(18, Math.floor(window.innerWidth / 34)));
+        snowflakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 1.9 + 0.8,
+          speedY: Math.random() * 0.65 + 0.25,
+          speedX: (Math.random() - 0.5) * 0.35,
+          alpha: Math.random() * 0.35 + 0.12,
+          warm: Math.random() > 0.78
+        }));
+
+        function draw() {
+          if (!state.winter) {
+            ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowAnimId = null;
+            return;
+          }
+          ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+          for (const f of snowflakes) {
+            f.y += f.speedY;
+            f.x += f.speedX + Math.sin(f.y * 0.015) * 0.2;
+            if (f.y > snowCanvas.height + 6) {
+              f.y = -6;
+              f.x = Math.random() * snowCanvas.width;
+            }
+            if (f.x > snowCanvas.width + 6) f.x = -6;
+            if (f.x < -6) f.x = snowCanvas.width + 6;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = f.warm
+              ? `rgba(253, 230, 138, ${f.alpha})`
+              : `rgba(241, 245, 249, ${f.alpha})`;
+            ctx.fill();
+          }
+          snowAnimId = requestAnimationFrame(draw);
+        }
+
+        if (state.winter && !snowAnimId) {
+          draw();
+        }
+      }
+
+      function applyWinterState() {
+        snowCanvas.classList.toggle('hidden', !state.winter);
+        garlandEl.classList.toggle('hidden', !state.winter);
+        if (state.winter && !snowAnimId) {
+          requestAnimationFrame(initSnow);
+        }
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function copyText(text) {
+        const t = UI_TEXT[state.lang];
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(t.copiedToast)).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const t = UI_TEXT[state.lang];
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(t.copiedToast);
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function getSeverityClass(severity) {
+        switch (severity) {
+          case 'light': return 'sev-light';
+          case 'medium': return 'sev-medium';
+          case 'heavy': return 'sev-heavy';
+          case 'perm': return 'sev-perm';
+          default: return 'sev-light';
+        }
+      }
+
+      function getCategoryClass(cat) {
+        switch (cat) {
+          case 'combat': return 'cat-combat';
+          case 'rp': return 'cat-rp';
+          case 'tech': return 'cat-tech';
+          case 'community': return 'cat-community';
+          default: return 'cat-rp';
+        }
+      }
+
+      function renderUI() {
+        const t = UI_TEXT[state.lang] || UI_TEXT.uk;
+        document.documentElement.lang = state.lang;
+        document.title = t.pageTitle;
+
+        document.getElementById('header-subtitle').textContent = t.headerSubtitle;
+        document.getElementById('snow-toggle-label').textContent = state.winter ? t.winterOn : t.winterOff;
+        searchInput.placeholder = t.searchPlaceholder;
+        document.getElementById('sev-opt-all').textContent = t.sevAll;
+        document.getElementById('sev-opt-light').textContent = t.sevLight;
+        document.getElementById('sev-opt-medium').textContent = t.sevMedium;
+        document.getElementById('sev-opt-heavy').textContent = t.sevHeavy;
+        document.getElementById('sev-opt-perm').textContent = t.sevPerm;
+
+        document.getElementById('saved-status-text').textContent = t.savedStatus;
+        document.getElementById('th-rule').textContent = t.thRule;
+        document.getElementById('th-desc').textContent = t.thDesc;
+        document.getElementById('th-first').textContent = t.thFirst;
+        document.getElementById('th-repeat').textContent = t.thRepeat;
+        document.getElementById('empty-title').textContent = t.emptyTitle;
+        document.getElementById('empty-desc').textContent = t.emptyDesc;
+        document.getElementById('reset-filters-btn').textContent = t.resetFilters;
+        document.getElementById('footer-note').textContent = t.footerNote;
+        document.getElementById('replay-intro-label').textContent = t.replayIntro;
+
+        document.getElementById('visit-badge').textContent = t.visitBadge(state.visits);
+        snowToggleBtn.classList.toggle('off', !state.winter);
+
+        document.querySelectorAll('.lang-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.switchLang === state.lang);
+        });
+
+        viewCardsBtn.classList.toggle('active', state.view === 'cards');
+        viewTableBtn.classList.toggle('active', state.view === 'table');
+
+        renderCategoryTabs();
+        renderRules();
+      }
+
+      function renderCategoryTabs() {
+        const t = UI_TEXT[state.lang];
+        const cats = ['all', 'combat', 'rp', 'tech', 'community'];
+        categoryTabs.innerHTML = cats.map((cat) => {
+          const count = cat === 'all' ? RULES.length : RULES.filter(r => r.category === cat).length;
+          const active = state.category === cat ? 'active' : '';
+          return `
+            <button type="button" data-cat="${cat}" class="btn-haptic cat-btn ${active}">
+              <span>${t.categories[cat]}</span>
+              <span class="cat-count">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function getFilteredRules() {
+        const q = state.search.trim().toLowerCase();
+        return RULES.filter((rule) => {
+          if (state.category !== 'all' && rule.category !== state.category) return false;
+          if (state.severity !== 'all' && rule.severity !== state.severity) return false;
+          if (!q) return true;
+          const loc = rule[state.lang];
+          const haystack = `${rule.id} ${rule.code} ${loc.title} ${loc.desc} ${loc.first} ${loc.repeat}`.toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function renderRules() {
+        const t = UI_TEXT[state.lang];
+        const filtered = getFilteredRules();
+        document.getElementById('results-count').textContent = t.showingCount(filtered.length, RULES.length);
+
+        if (filtered.length === 0) {
+          rulesGrid.classList.add('hidden');
+          rulesTableWrap.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        if (state.view === 'cards') {
+          rulesTableWrap.classList.add('hidden');
+          rulesGrid.classList.remove('hidden');
+          rulesGrid.innerHTML = filtered.map((rule, idx) => {
+            const loc = rule[state.lang];
+            const num = String(rule.id).padStart(2, '0');
+            const sevClass = getSeverityClass(rule.severity);
+            const catClass = getCategoryClass(rule.category);
+            const delay = Math.min(idx * 0.015, 0.25).toFixed(3);
+            return `
+              <article class="rule-card card-cascade" style="animation-delay:${delay}s">
+                <div>
+                  <div class="card-top">
+                    <div class="card-badges">
+                      <span class="rule-num">#${num}</span>
+                      <span class="cat-tag ${catClass}">${t.categories[rule.category]}</span>
+                    </div>
+                    <button type="button" data-copy-rule="${rule.id}" class="btn-haptic copy-btn" title="${t.copyBtn}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    </button>
+                  </div>
+                  <h2 class="rule-title">${loc.title}</h2>
+                  <p class="rule-desc">${loc.desc}</p>
+                </div>
+
+                <div class="rule-punishments">
+                  <div class="punish-row">
+                    <span class="punish-label">${t.firstLabel}:</span>
+                    <span class="sev-badge ${sevClass}">${loc.first}</span>
+                  </div>
+                  <div class="punish-row">
+                    <span class="punish-label">${t.repeatLabel}:</span>
+                    <span class="repeat-badge">${loc.repeat}</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        } else {
+          rulesGrid.classList.add('hidden');
+          rulesTableWrap.classList.remove('hidden');
+          rulesTableBody.innerHTML = filtered.map((rule) => {
+            const loc = rule[state.lang];
+            const num = String(rule.id).padStart(2, '0');
+            const sevClass = getSeverityClass(rule.severity);
+            return `
+              <tr>
+                <td style="font-weight:700;color:#fbbf24;white-space:nowrap">#${num}</td>
+                <td style="font-weight:600;color:#fff">${loc.title}</td>
+                <td style="color:#cbd5e1">${loc.desc}</td>
+                <td style="white-space:nowrap"><span class="sev-badge ${sevClass}" style="font-size:12px">${loc.first}</span></td>
+                <td style="font-size:12px;color:#cbd5e1">${loc.repeat}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      function startIntroFlow() {
+        appMain.classList.add('hidden');
+        langScreen.classList.add('hidden');
+        introScreen.classList.remove('hidden', 'opacity-0');
+        introScreen.classList.add('flex');
+
+        renderIntroLetters();
+
+        if (state.winter) {
+          garlandEl.style.animation = 'none';
+          void garlandEl.offsetWidth;
+          garlandEl.style.animation = '';
+        }
+
+        const animated = introScreen.querySelectorAll('.anim-emblem, .anim-subtitle, .anim-progress');
+        animated.forEach((el) => {
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = '';
+        });
+
+        clearTimeout(introTimer);
+        introTimer = setTimeout(goToLanguageSelect, 1350);
+      }
+
+      function goToLanguageSelect() {
+        clearTimeout(introTimer);
+        introScreen.classList.add('opacity-0');
+        setTimeout(() => {
+          introScreen.classList.add('hidden');
+          introScreen.classList.remove('flex');
+          langScreen.classList.remove('hidden', 'opacity-0');
+          langScreen.classList.add('flex');
+        }, 200);
+      }
+
+      function enterMainApp(selectedLang) {
+        if (selectedLang) {
+          state.lang = selectedLang;
+          safeSet(STORAGE_KEYS.lang, selectedLang);
+        }
+        safeSet(STORAGE_KEYS.onboarded, '1');
+
+        langScreen.classList.add('opacity-0');
+        setTimeout(() => {
+          langScreen.classList.add('hidden');
+          langScreen.classList.remove('flex');
+          introScreen.classList.add('hidden');
+          introScreen.classList.remove('flex');
+          appMain.classList.remove('hidden');
+          appMain.classList.add('flex');
+          renderUI();
+        }, 180);
+      }
+
+      skipIntroBtn.addEventListener('click', () => {
+        triggerHaptic(14, skipIntroBtn);
+        goToLanguageSelect();
+      });
+
+      document.querySelectorAll('[data-choose-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          triggerHaptic([12, 24, 16], btn);
+          enterMainApp(btn.dataset.chooseLang);
+        });
+      });
+
+      document.querySelectorAll('[data-switch-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          triggerHaptic(14, btn);
+          state.lang = btn.dataset.switchLang;
+          safeSet(STORAGE_KEYS.lang, state.lang);
+          renderUI();
+        });
+      });
+
+      snowToggleBtn.addEventListener('click', () => {
+        triggerHaptic(15, snowToggleBtn);
+        state.winter = !state.winter;
+        safeSet(STORAGE_KEYS.winter, state.winter ? '1' : '0');
+        applyWinterState();
+        renderUI();
+      });
+
+      categoryTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        triggerHaptic(12, btn);
+        state.category = btn.dataset.cat;
+        renderUI();
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.search = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', !state.search);
+        renderRules();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        triggerHaptic(10, clearSearchBtn);
+        state.search = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderRules();
+        searchInput.focus();
+      });
+
+      severityFilter.addEventListener('change', () => {
+        triggerHaptic(12);
+        state.severity = severityFilter.value;
+        renderRules();
+      });
+
+      viewCardsBtn.addEventListener('click', () => {
+        triggerHaptic(12, viewCardsBtn);
+        state.view = 'cards';
+        safeSet(STORAGE_KEYS.view, 'cards');
+        renderUI();
+      });
+
+      viewTableBtn.addEventListener('click', () => {
+        triggerHaptic(12, viewTableBtn);
+        state.view = 'table';
+        safeSet(STORAGE_KEYS.view, 'table');
+        renderUI();
+      });
+
+      rulesGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy-rule]');
+        if (!btn) return;
+        triggerHaptic([10, 22, 12], btn);
+        const id = Number(btn.dataset.copyRule);
+        const rule = RULES.find(r => r.id === id);
+        if (!rule) return;
+        const loc = rule[state.lang];
+        const t = UI_TEXT[state.lang];
+        copyText(`${rule.id}. ${loc.title} — ${loc.desc} (${t.firstLabel}: ${loc.first} | ${t.repeatLabel}: ${loc.repeat})`);
+      });
+
+      resetFiltersBtn.addEventListener('click', () => {
+        triggerHaptic(14, resetFiltersBtn);
+        state.category = 'all';
+        state.severity = 'all';
+        state.search = '';
+        searchInput.value = '';
+        severityFilter.value = 'all';
+        clearSearchBtn.classList.add('hidden');
+        renderUI();
+      });
+
+      replayIntroBtn.addEventListener('click', () => {
+        triggerHaptic([14, 24, 14], replayIntroBtn);
+        safeRemove(STORAGE_KEYS.onboarded);
+        startIntroFlow();
+      });
+
+      function init() {
+        const prevVisits = parseInt(safeGet(STORAGE_KEYS.visits, '0'), 10) || 0;
+        state.visits = prevVisits + 1;
+        safeSet(STORAGE_KEYS.visits, state.visits);
+
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.ready === 'function') {
+          try { window.Telegram.WebApp.ready(); } catch (e) {}
+        }
+
+        const isOnboarded = safeGet(STORAGE_KEYS.onboarded) === '1';
+        const savedLang = safeGet(STORAGE_KEYS.lang);
+
+        if (isOnboarded && savedLang && UI_TEXT[savedLang]) {
+          state.lang = savedLang;
+          appMain.classList.remove('hidden');
+          appMain.classList.add('flex');
+          renderUI();
+        } else {
+          startIntroFlow();
+        }
+
+        applyWinterState();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
